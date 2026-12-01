@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#991b1b">
+<title>Operation Secret Santa 🎅</title>
+<style>
+:root{--red:#991b1b;--deep:#450a0a;--gold:#facc15;--cream:#fff7e6;--green:#166534}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#2b1712;background:radial-gradient(circle at top,#b91c1c,#450a0a 72%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:34px 34px}
+.wrap{width:min(720px,92vw);margin:24px auto 42px;position:relative}
+.topline{text-align:center;color:#ffe8a3;font-weight:800;letter-spacing:3px;font-size:.78rem;text-transform:uppercase}
+.card{background:var(--cream);border:5px solid #f6c453;border-radius:28px;padding:clamp(22px,5vw,42px);box-shadow:0 22px 70px #19030399;position:relative;overflow:hidden}
+.card:after{content:"";position:absolute;inset:10px;border:1px dashed #d8a54d;border-radius:18px;pointer-events:none}
+.content{position:relative;z-index:1}
+h1,h2{font-family:Georgia,serif;text-align:center;margin:8px 0 14px}
+h1{font-size:clamp(2.2rem,8vw,4rem);line-height:1.02;color:#991b1b}
+h2{font-size:clamp(1.7rem,6vw,2.5rem);color:#991b1b}
+p{line-height:1.65;text-align:center;font-size:1.04rem}
+.hero-emoji{text-align:center;font-size:4rem;margin:4px}
+.sub{text-align:center;color:#765044;font-weight:650}
+.btn{display:block;width:100%;border:0;border-radius:999px;padding:15px 20px;margin:14px 0;background:linear-gradient(135deg,#991b1b,#dc2626);color:white;font-size:1rem;font-weight:800;cursor:pointer;box-shadow:0 5px 0 #651010;transition:.15s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #651010}
+.btn.secondary{background:#166534;box-shadow:0 5px 0 #14532d}
+.option{width:100%;text-align:left;padding:14px 16px;margin:9px 0;border:2px solid #e7c98e;border-radius:14px;background:#fffdf7;font-size:1rem;font-weight:650;cursor:pointer;color:#38221a}
+.option:hover{border-color:#b91c1c;background:#fff1e8}
+.feedback{min-height:55px;text-align:center;font-weight:750;color:#991b1b;padding:10px}
+.progress{height:9px;background:#ead8b8;border-radius:20px;overflow:hidden;margin:8px 0 22px}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#16a34a,#eab308);transition:width .3s}
+.tag{display:inline-block;background:#fee2e2;color:#991b1b;padding:6px 12px;border-radius:99px;font-size:.78rem;font-weight:800}
+.meme{font-size:1.35rem;font-weight:900;text-align:center;color:#7f1d1d;background:#ffedd5;border:2px dashed #f59e0b;border-radius:18px;padding:18px;margin:16px 0}
+input{width:100%;padding:15px;border:2px solid #d8b77d;border-radius:14px;font-size:1rem;background:#fffdf7}
+.small{font-size:.84rem;color:#765044}
+.hidden{display:none!important}
+.footer{text-align:center;color:#ffe8a3;font-size:.8rem;margin:16px}
+.confetti{position:fixed;top:-20px;font-size:20px;animation:fall 3.8s linear forwards;z-index:10;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(650deg);opacity:.2}}
+@media(max-width:480px){.wrap{margin:12px auto 28px}.card{border-width:3px}.hero-emoji{font-size:3.3rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topline">🎄 A little Christmas surprise 🎄</div>
+  <main class="card">
+    <div class="content">
+      <section id="welcome">
+        <div class="hero-emoji">🎅🏻🎁✨</div>
+        <h1>Operation<br>Secret Santa!</h1>
+        <p class="sub">Ho ho ho! You've got a tiny mission.</p>
+        <p>Welcome, detective! Your mission (if you choose to accept it) is to survive a few silly questions, unlock some clues and discover who's behind your Secret Santa gift.</p>
+        <div class="meme">“Picture abhi baaki hai, mere dost!” 😎</div>
+        <p class="small">No pressure. No office work. Just festive fun. 😂</p>
+        <button class="btn" onclick="startGame()">LET'S PLAY 🎮</button>
+      </section>
+
+      <section id="game" class="hidden">
+        <div class="row"><span class="tag" id="stageTag">ROUND 1 OF 4</span></div>
+        <div class="progress"><span id="progress"></span></div>
+        <h2 id="questionTitle">The warm-up round</h2>
+        <p id="questionText"></p>
+        <div id="options"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <button class="btn hidden" id="nextBtn" onclick="nextQuestion()">NEXT ROUND ➜</button>
+      </section>
+
+      <section id="clue" class="hidden">
+        <div class="hero-emoji">🕵️‍♀️🔍</div>
+        <h2>One tiny clue...</h2>
+        <p>You've made it this far! Here's your first hint about the person behind the gift:</p>
+        <div class="meme">The name begins with the letter <strong>A</strong> 👀</div>
+        <p>That's all you're getting for now. Detective, make your guess!</p>
+        <button class="btn" onclick="showGuess()">I'M READY TO GUESS</button>
+      </section>
+
+      <section id="guess" class="hidden">
+        <div class="hero-emoji">🤔🎁</div>
+        <h2>Who is your Santa?</h2>
+        <p>Type the name of the person you think sent you this gift.</p>
+        <input id="guessInput" type="text" placeholder="Your guess..." autocomplete="off">
+        <div class="feedback" id="guessFeedback" aria-live="polite"></div>
+        <button class="btn" onclick="checkGuess()">LOCK IN MY ANSWER 🔐</button>
+        <p class="small">Hint: You may know this person from the office. 😉</p>
+      </section>
+
+      <section id="final" class="hidden">
+        <div class="hero-emoji">🎉🎅🏻🥳</div>
+        <h1>Mystery solved!</h1>
+        <p class="sub">Drumroll, please...</p>
+        <div class="meme" style="font-size:2rem">Your Secret Santa is<br><span style="color:#166534">ABHIPRAY!</span> ❤️</div>
+        <p>Surprise! Hope this little adventure made you smile. Wishing you a Christmas full of happiness, laughter, good food and lovely surprises.</p>
+        <h2 style="color:#166534">Merry Christmas! 🎄<br>Happy New Year 2027! ✨</h2>
+        <p>May the year ahead bring you success, good health and plenty of reasons to celebrate.</p>
+        <p class="sub">With warm wishes,<br><strong>Your Secret Santa — Abhipray</strong></p>
+        <button class="btn secondary" onclick="celebrate()">CELEBRATE! 🎊</button>
+      </section>
+    </div>
+  </main>
+  <div class="footer">Made with a little mischief & lots of Christmas spirit ❤️</div>
+</div>
+<script>
+const questions=[
+ {title:"Round 1: Bollywood brain",text:"Complete the iconic line: “Mogambo…”",opts:["Khush Hua!","Needs Coffee!","Wants Pizza!","Ho Ho Ho!"],correct:0,good:"Mogambo khush hua! Your Bollywood knowledge is solid. 😎",bad:"Arre! Mogambo is not impressed. Try again! 😂"},
+ {title:"Round 2: The office survival test",text:"Your manager says “Just one small change.” What happens next?",opts:["Done in 2 minutes","A new project is born","Time to panic","All of the above"],correct:3,good:"Correct. You understand corporate life a little too well. 💻",bad:"Nice try! Have you ever worked in an office? 😂"},
+ {title:"Round 3: Santa's playlist",text:"Santa is entering the Christmas party. What should play?",opts:["A dramatic Bollywood entry song","A peaceful lullaby","Office hold music","Silence… suspense!"],correct:0,good:"Full hero-entry energy! Santa approves. 🕺",bad:"Santa's DJ is judging that choice. Try again! 🎧"},
+ {title:"Round 4: Important research",text:"What is the best part of receiving a surprise gift?",opts:["The wrapping paper","The mystery","The gift itself","All of it, obviously!"],correct:3,good:"Exactly! You are officially qualified as a gift expert. 🎁",bad:"Think again, detective. The whole surprise matters! 😉"}
+];
+let current=0;
+function show(id){["welcome","game","clue","guess","final"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id))}
+function startGame(){current=0;show("game");renderQuestion()}
+function renderQuestion(){
+ const q=questions[current];document.getElementById("stageTag").textContent=`ROUND ${current+1} OF ${questions.length}`;
+ document.getElementById("progress").style.width=`${current/questions.length*100}%`;
+ document.getElementById("questionTitle").textContent=q.title;document.getElementById("questionText").textContent=q.text;
+ document.getElementById("feedback").textContent="";document.getElementById("nextBtn").classList.add("hidden");
+ const area=document.getElementById("options");area.innerHTML="";
+ q.opts.forEach((v,i)=>{const b=document.createElement("button");b.className="option";b.textContent=String.fromCharCode(65+i)+". "+v;b.onclick=()=>answer(i);area.appendChild(b)});
+}
+function answer(i){
+ const q=questions[current],fb=document.getElementById("feedback");
+ if(i===q.correct){fb.textContent=q.good;document.querySelectorAll(".option").forEach(b=>b.disabled=true);document.getElementById("nextBtn").classList.remove("hidden")}
+ else{fb.textContent=q.bad}
+}
+function nextQuestion(){current++;if(current<questions.length){renderQuestion()}else{document.getElementById("progress").style.width="100%";show("clue")}}
+function showGuess(){show("guess");document.getElementById("guessInput").focus()}
+function checkGuess(){
+ const val=document.getElementById("guessInput").value.trim().toLowerCase().replace(/[^a-z]/g,"");
+ const fb=document.getElementById("guessFeedback");
+ if(!val){fb.textContent="Enter a name first, detective! 🕵️";return}
+ if(val==="abhipray"||val==="abhi"){show("final");confetti();return}
+ fb.textContent="Arre yaar, not quite! One more guess. Hint: starts with A and ends with a little mystery. 😉";
+}
+function confetti(){const emojis=["🎉","✨","🎄","🎁","⭐","❄️"];for(let i=0;i<45;i++){const e=document.createElement("div");e.className="confetti";e.textContent=emojis[Math.floor(Math.random()*emojis.length)];e.style.left=Math.random()*100+"vw";e.style.animationDelay=Math.random()*1.5+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),5000)}}
+function celebrate(){confetti()}
+document.getElementById("guessInput").addEventListener("keydown",e=>{if(e.key==="Enter")checkGuess()});
+</script>
+</body>
+</html>
